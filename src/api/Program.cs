@@ -15,13 +15,16 @@ builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseNpgsql(connectionString));
 
 
+
+
 builder.Services.AddAuthentication();
 builder.Services.AddAuthorization();
 
-builder.Services
-    .AddIdentityApiEndpoints<IdentityUser<int>>()
-    .AddEntityFrameworkStores<AppDbContext>();
-
+builder.Services.AddIdentityCore<IdentityUser<int>>( options =>
+{
+    options.Lockout.MaxFailedAccessAttempts = 5;
+    options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(15);
+}).AddRoles<IdentityRole<int>>().AddEntityFrameworkStores<AppDbContext>().AddSignInManager();
 
 var app = builder.Build();
 
@@ -31,5 +34,4 @@ app.MapSwagger();
 
 app.MapGet("/", () => "Hello World!");
 
-app.MapIdentityApi<IdentityUser<int>>();
 app.Run();
