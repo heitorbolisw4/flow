@@ -26,6 +26,11 @@ services:
     environment:
       ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Development}
       ConnectionStrings__DefaultConnection: "Host=db;Port=5432;Database=${POSTGRES_DB:-flow};Username=${POSTGRES_USER:-postgres};Password=${POSTGRES_PASSWORD:-postgres}"
+      # Sem valor padrão de propósito: a API não sobe se JWT_KEY estiver vazia no .env
+      Jwt__Key: ${JWT_KEY:-}
+      # Admin criado na primeira subida (vazio = não cria)
+      SeedAdmin__Email: ${ADMIN_EMAIL:-}
+      SeedAdmin__Senha: ${ADMIN_SENHA:-}
     ports:
       - "${API_PORT:-8080}:8080"
     depends_on:
