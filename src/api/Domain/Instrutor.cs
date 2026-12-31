@@ -54,9 +54,17 @@ public partial class Instrutor
             throw new DomainException("O Telefone é Obrigatorio");
 
         var digits = NonDigits().Replace(telefone, "");
+        if (!digits.All(char.IsAsciiDigit))
+            throw new DomainException("O telefone deve conter apenas digitos");
 
-        if (digits.Length is not (10 or 11))
-            throw new DomainException("O Telefone do instrutor deve ter DDD + número (10 ou 11 digitos)");
+
+        if (digits.Length is 12 or 13 && digits.StartsWith("55"))
+            digits = digits[2..];
+
+
+        if( digits.Length is not (10 or 11))
+            throw new DomainException("O telefone deve ter DDD + numero ( 10 ou 11 dígitos)");
+
 
         return digits;
     }
@@ -67,6 +75,6 @@ public partial class Instrutor
             throw new DomainException("Especialidade inválida.");
     }
 
-    [GeneratedRegex(@"\D")]
+    [GeneratedRegex(@"[\s().+-]")]
     private static partial Regex NonDigits();
 }
