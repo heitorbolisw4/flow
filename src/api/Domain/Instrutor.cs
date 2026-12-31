@@ -25,12 +25,12 @@ public partial class Instrutor
     public static Instrutor Criar(int userId, string telefone, Especialidade especialidade)
     {
         ValidarUsuario(userId);
-        var tel = NormalizarTelefone(telefone);
+        var tel = NormalizadorTelefone.Normalizar(telefone);
         ValidarEspecialidade(especialidade);
         return new Instrutor(userId, tel, especialidade);
     }
 
-    public void AlterarTelefone(string telefone) => Telefone = NormalizarTelefone(telefone);
+    public void AlterarTelefone(string telefone) => Telefone = NormalizadorTelefone.Normalizar(telefone);
 
     public void AlterarEspecialidade(Especialidade especialidade)
     {
@@ -48,33 +48,10 @@ public partial class Instrutor
             throw new DomainException("O usuário do instrutor é obrigatório.");
     }
 
-    private static string NormalizarTelefone(string telefone)
-    {
-        if (string.IsNullOrWhiteSpace(telefone))
-            throw new DomainException("O Telefone é Obrigatorio");
-
-        var digits = NonDigits().Replace(telefone, "");
-        if (!digits.All(char.IsAsciiDigit))
-            throw new DomainException("O telefone deve conter apenas digitos");
-
-
-        if (digits.Length is 12 or 13 && digits.StartsWith("55"))
-            digits = digits[2..];
-
-
-        if( digits.Length is not (10 or 11))
-            throw new DomainException("O telefone deve ter DDD + numero ( 10 ou 11 dígitos)");
-
-
-        return digits;
-    }
-
     private static void ValidarEspecialidade(Especialidade especialidade)
     {
         if (!System.Enum.IsDefined(especialidade))
             throw new DomainException("Especialidade inválida.");
     }
 
-    [GeneratedRegex(@"[\s().+-]")]
-    private static partial Regex NonDigits();
 }
