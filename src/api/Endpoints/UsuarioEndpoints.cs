@@ -4,12 +4,12 @@ using api.Service;
 
 namespace api.Endpoints;
 
-public record CadastrarInstrutorRequest(string Email, string Senha, string Telefone, Especialidade Especialidade);
+public record CadastrarInstrutorRequest(string Email, string Senha, string Nome, string Telefone, Especialidade Especialidade);
 
 public record CadastrarAlunoRequest(
     string Email, string Senha, string Telefone, string? Observacoes, DateOnly DataNascimento);
 
-public record PromoverInstrutorRequest(string Telefone, Especialidade Especialidade);
+public record PromoverInstrutorRequest(string Nome, string Telefone, Especialidade Especialidade);
 
 // Id é o do perfil (Instrutores/Alunos); UsuarioId é o do login.
 public record PerfilCriadoResponse(int Id, int UsuarioId);
@@ -29,7 +29,7 @@ public static class UsuarioEndpoints
 
     private static async Task<IResult> CadastrarInstrutorAsync(CadastrarInstrutorRequest r, UsuarioService service)
     {
-        var instrutor = await service.CadastrarInstrutorAsync(r.Email, r.Senha, r.Telefone, r.Especialidade);
+        var instrutor = await service.CadastrarInstrutorAsync(r.Email, r.Senha, r.Nome, r.Telefone, r.Especialidade);
         return Criado(instrutor.Id, instrutor.UserId);
     }
 
@@ -41,7 +41,7 @@ public static class UsuarioEndpoints
 
     private static async Task<IResult> PromoverAsync(int id, PromoverInstrutorRequest r, UsuarioService service)
     {
-        var instrutor = await service.PromoverAInstrutorAsync(id, r.Telefone, r.Especialidade);
+        var instrutor = await service.PromoverAInstrutorAsync(id, r.Nome, r.Telefone, r.Especialidade);
         return Criado(instrutor.Id, instrutor.UserId);
     }
 

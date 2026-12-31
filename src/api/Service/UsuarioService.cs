@@ -12,13 +12,13 @@ namespace api.Service;
 public class UsuarioService(AppDbContext db, UserManager<IdentityUser<int>> userManager)
 {
     public async Task<Instrutor> CadastrarInstrutorAsync(
-        string email, string senha, string telefone, Especialidade especialidade)
+        string email, string senha, string nome, string telefone, Especialidade especialidade)
     {
         // Sem CommitAsync, o dispose desfaz tudo.
         await using var transacao = await db.Database.BeginTransactionAsync();
 
         var usuario = await CriarUsuarioAsync(email, senha, Papeis.Instrutor);
-        var instrutor = Instrutor.Criar(usuario.Id, telefone, especialidade);
+        var instrutor = Instrutor.Criar(usuario.Id, nome, telefone, especialidade);
         db.Instrutores.Add(instrutor);
         await db.SaveChangesAsync();
 
@@ -42,7 +42,7 @@ public class UsuarioService(AppDbContext db, UserManager<IdentityUser<int>> user
 
     // Dá o perfil de instrutor a quem já tem conta (ex.: a dona, que é Admin e dá aulas).
     // O papel novo só aparece no próximo login, porque os papéis ficam dentro do token.
-    public async Task<Instrutor> PromoverAInstrutorAsync(int usuarioId, string telefone, Especialidade especialidade)
+    public async Task<Instrutor> PromoverAInstrutorAsync(int usuarioId, string nome, string telefone, Especialidade especialidade)
     {
         await using var transacao = await db.Database.BeginTransactionAsync();
 
@@ -53,7 +53,7 @@ public class UsuarioService(AppDbContext db, UserManager<IdentityUser<int>> user
         if (!await userManager.IsInRoleAsync(usuario, Papeis.Instrutor))
             (await userManager.AddToRoleAsync(usuario, Papeis.Instrutor)).LancarSeFalhou();
 
-        var instrutor = Instrutor.Criar(usuarioId, telefone, especialidade);
+        var instrutor = Instrutor.Criar(usuarioId, nome, telefone, especialidade);
         db.Instrutores.Add(instrutor);
         await db.SaveChangesAsync();
 

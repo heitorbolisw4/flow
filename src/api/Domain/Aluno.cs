@@ -55,7 +55,4 @@ public partial class Aluno
             throw new DomainException("Deve informar uma Data de Nascimento válida!");
     }
 
-
-    [GeneratedRegex(@"\D")]
-    private static partial Regex NonDigits();
 }

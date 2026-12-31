@@ -12,6 +12,10 @@ public class InstrutorConfiguration : IEntityTypeConfiguration<Instrutor>
 
         builder.HasKey(i => i.Id);
 
+        builder.Property(i => i.Nome)
+            .IsRequired()
+            .HasMaxLength(Instrutor.NomeMaxLength);
+
         // Apenas dígitos: DDD + número (10 ou 11)
         builder.Property(i => i.Telefone)
             .IsRequired()
