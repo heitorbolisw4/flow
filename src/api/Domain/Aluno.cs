@@ -8,8 +8,9 @@ public partial class Aluno
 {
     public const int ObservacoesMaxLength = 500;
     public const int IdadeMaxima = 120;
-    private Aluno(string telefone, string? observcoes, DateOnly dataNascimento)
+    private Aluno(int userId, string telefone, string? observcoes, DateOnly dataNascimento)
     {
+        UserId = userId;
         Telefone = telefone;
         Observcoes = observcoes;
         DataNascimento = dataNascimento;
@@ -24,13 +25,21 @@ public partial class Aluno
     public int UserId { get; private set; }
     public IdentityUser<int> User { get; private set; } = null!;
 
-    public static Aluno Criar( string telefone, string observacoes, DateOnly dataNascimento)
+    public static Aluno Criar(int userId, string telefone, string? observacoes, DateOnly dataNascimento)
     {
+        ValidarUsuario(userId);
         var tel = NormalizarTelefone(telefone);
         var obs = NormalizarObservacoes(observacoes);
         ValidarDataNascimento(dataNascimento);
-        return new Aluno(tel, obs, dataNascimento);
+        return new Aluno(userId, tel, obs, dataNascimento);
     }
+
+    private static void ValidarUsuario(int userId)
+    {
+        if (userId <= 0)
+            throw new DomainException("O usuário do aluno é obrigatório.");
+    }
+
     private static string NormalizarTelefone(string telefone)
     {
         if (string.IsNullOrWhiteSpace(telefone))
